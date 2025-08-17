@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Click 10 Times → Play YouTube</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background: #0b0f1a; color: #fff; }
+    .wrap { min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+    .card { width: min(640px, 92vw); background: rgba(20, 24, 37, 0.9); border: 1px solid #1f2437; border-radius: 20px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    h1,h2{ margin: 0 0 8px; font-weight: 650; }
+    p { margin: 0 0 14px; color: #c7cbe0; }
+    .progress { height: 12px; background: #1b2131; border-radius: 999px; overflow: hidden; margin: 14px 0 18px; }
+    .bar { height: 100%; width: 0%; background: #6d86ff; transition: width .25s ease; }
+    button, a.button { appearance: none; border: 1px solid #2a314b; background: #6277ff; color: #fff; padding: 12px 16px; width: 100%; border-radius: 16px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform .05s ease, background .2s ease; text-align: center; display: inline-block; text-decoration: none; }
+    button:hover, a.button:hover { background: #556aff; }
+    button:active { transform: scale(.99); }
+    button:disabled { background: #3b4370; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; justify-content: center; }
+    .muted { color: #9aa3c7; font-size: 12px; text-align: center; margin-top: 8px; }
+    .footer { text-align:center; color:#8a90b2; font-size:12px; margin-top: 18px; }
+    .aspect { position: relative; width: 100%; padding-top: 56.25%; border-radius: 16px; overflow: hidden; border: 1px solid #1f2437; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    .aspect > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .center { text-align: center; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <div id="stage-setup">
+        <h1 class="center">Click the button 10 times</h1>
+        <p class="center">You're at <span class="mono" id="count">0</span> / <span class="mono" id="target">10</span></p>
+        <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+        <button id="clicker" type="button">Click me</button>
+        <p class="muted">Each click brings you closer to a surprise 🎵</p>
+      </div>
+      <div id="stage-player" style="display:none">
+        <h2 class="center">Haha</h2>
+        <div class="aspect">
+          <iframe
+            id="yt"
+            src="https://www.youtube.com/embed/YQZEoZ4W0ac?autoplay=1&rel=0&modestbranding=1"
+            title="YouTube video player"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button id="reset" type="button" style="max-width:220px">Reset</button>
+          <a class="button" style="max-width:220px" href="https://www.youtube.com/watch?v=YQZEoZ4W0ac" target="_blank" rel="noreferrer">Open on YouTube ↗</a>
+        </div>
+      </div>
+      <div class="footer">Autoplay may require prior interaction — your 10 clicks do the trick.</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TARGET = 10;
+      const countEl = document.getElementById('count');
+      const targetEl = document.getElementById('target');
+      const barEl = document.getElementById('bar');
+      const clicker = document.getElementById('clicker');
+      const setup = document.getElementById('stage-setup');
+      const player = document.getElementById('stage-player');
+      const reset = document.getElementById('reset');
+
+      let count = 0;
+      targetEl.textContent = String(TARGET);
+
+      function update() {
+        countEl.textContent = String(count);
+        const pct = Math.min(100, (count / TARGET) * 100);
+        barEl.style.width = pct + '%';
+        if (count >= TARGET) {
+          setup.style.display = 'none';
+          player.style.display = '';
+          document.getElementById('yt').src += '&autoplay=1';
+        }
+      }
+
+      clicker.addEventListener('click', function () {
+        if (count < TARGET) {
+          count += 1;
+          update();
+        }
+      });
+
+      reset.addEventListener('click', function () {
+        count = 0;
+        setup.style.display = '';
+        player.style.display = 'none';
+        const iframe = document.getElementById('yt');
+        iframe.src = 'https://www.youtube.com/embed/YQZEoZ4W0ac?rel=0&modestbranding=1';
+        update();
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
